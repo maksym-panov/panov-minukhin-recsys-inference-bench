@@ -36,23 +36,146 @@ abstract: >-
   requests, yearly cost and a decision tree of the cheapest platform.
   Code and model are licensed under MIT, the workload data under CC BY 4.0.
 references:
-  - type: article
-    title: "NISER: Normalized Item and Session Representations to Handle Popularity Bias"
+  - type: conference-paper
+    title: "Break-even point as a criterion for choosing a deployment strategy for a recommender system in the AWS cloud environment"
     authors:
-      - family-names: Gupta
-        given-names: Priyanka
-      - family-names: Garg
-        given-names: Diksha
-      - family-names: Malhotra
-        given-names: Pankaj
-      - family-names: Vig
-        given-names: Lovekesh
-      - family-names: Shroff
-        given-names: Gautam
-    year: 2019
+      - family-names: "Panov"
+        given-names: "Maksym"
+      - family-names: "Minukhin"
+        given-names: "Serhii"
+    year: 2026
     conference:
-      name: "1st International Workshop on Graph Representation Learning and its Applications (GRLA), CIKM 2019"
-    identifiers:
-      - type: doi
-        value: "10.48550/arXiv.1909.04276"
-    url: "https://arxiv.org/abs/1909.04276"
+      name: "7th International Scientific Conference \"Development of Science in the Conditions of a New Reality: Problems and Prospects\", Poltava, Ukraine, 18 September 2026"
+    start: "274"
+    end: "277"
+    doi: "10.62731/mcnd-18.09.2026.011"
+    languages:
+      - ukr
+    notes: "Published in Ukrainian; the title is translated."
+  - type: conference-paper
+    title: "Comparative analysis of deployment strategies for recommender systems in the AWS cloud environment by cost and performance criteria"
+    authors:
+      - family-names: "Panov"
+        given-names: "Maksym"
+      - family-names: "Minukhin"
+        given-names: "Serhii"
+    year: 2026
+    conference:
+      name: "International Scientific and Practical Conference \"Modern Information Systems and Technologies in the Digital Society\", Kharkiv, Ukraine, 16-17 April 2026"
+    publisher:
+      name: "Simon Kuznets Kharkiv National University of Economics"
+    url: "https://repository.hneu.edu.ua/handle/123456789/39275"
+    languages:
+      - ukr
+    notes: "Published in Ukrainian; the title is translated."
+  - type: conference-paper
+    title: "Etude - Evaluating the Inference Latency of Session-Based Recommendation Models at Scale"
+    authors:
+      - family-names: "Kersbergen"
+        given-names: "Barrie"
+      - family-names: "Sprangers"
+        given-names: "Olivier"
+      - family-names: "Kootte"
+        given-names: "Frank"
+      - family-names: "Guha"
+        given-names: "Shubha"
+      - family-names: "de Rijke"
+        given-names: "Maarten"
+      - family-names: "Schelter"
+        given-names: "Sebastian"
+    year: 2024
+    conference:
+      name: "2024 IEEE 40th International Conference on Data Engineering (ICDE)"
+    start: "5177"
+    end: "5183"
+    doi: "10.1109/ICDE60146.2024.00389"
+  - type: conference-paper
+    title: "Serenade - Low-Latency Session-Based Recommendation in e-Commerce at Scale"
+    authors:
+      - family-names: "Kersbergen"
+        given-names: "Barrie"
+      - family-names: "Sprangers"
+        given-names: "Olivier"
+      - family-names: "Schelter"
+        given-names: "Sebastian"
+    year: 2022
+    conference:
+      name: "2022 International Conference on Management of Data (SIGMOD '22)"
+    start: "150"
+    end: "159"
+    doi: "10.1145/3514221.3517901"
+  - type: conference-paper
+    title: "SeBS: A Serverless Benchmark Suite for Function-as-a-Service Computing"
+    authors:
+      - family-names: "Copik"
+        given-names: "Marcin"
+      - family-names: "Kwasniewski"
+        given-names: "Grzegorz"
+      - family-names: "Besta"
+        given-names: "Maciej"
+      - family-names: "Podstawski"
+        given-names: "Michal"
+      - family-names: "Hoefler"
+        given-names: "Torsten"
+    year: 2021
+    conference:
+      name: "22nd International Middleware Conference (Middleware '21)"
+    start: "64"
+    end: "78"
+    doi: "10.1145/3464298.3476133"
+  - type: conference-paper
+    title: "Serverless Data Science - Are We There Yet? A Case Study of Model Serving"
+    authors:
+      - family-names: "Wu"
+        given-names: "Yuncheng"
+      - family-names: "Dinh"
+        given-names: "Tien Tuan Anh"
+      - family-names: "Hu"
+        given-names: "Guoyu"
+      - family-names: "Zhang"
+        given-names: "Meihui"
+      - family-names: "Chee"
+        given-names: "Yeow Meng"
+      - family-names: "Ooi"
+        given-names: "Beng Chin"
+    year: 2022
+    conference:
+      name: "2022 International Conference on Management of Data (SIGMOD '22)"
+    start: "1866"
+    end: "1875"
+    doi: "10.1145/3514221.3517905"
+  - type: article
+    title: "Optimizing inference serving on serverless platforms"
+    authors:
+      - family-names: "Ali"
+        given-names: "Ahsan"
+      - family-names: "Pinciroli"
+        given-names: "Riccardo"
+      - family-names: "Yan"
+        given-names: "Feng"
+      - family-names: "Smirni"
+        given-names: "Evgenia"
+    year: 2022
+    journal: "Proceedings of the VLDB Endowment"
+    volume: "15"
+    issue: "10"
+    start: "2071"
+    end: "2084"
+    doi: "10.14778/3547305.3547313"
+  - type: conference-paper
+    title: "Performance and Cost Comparison of Cloud Services for Deep Learning Workload"
+    authors:
+      - family-names: "Chahal"
+        given-names: "Dheeraj"
+      - family-names: "Mishra"
+        given-names: "Mayank"
+      - family-names: "Palepu"
+        given-names: "Surya"
+      - family-names: "Singhal"
+        given-names: "Rekha"
+    year: 2021
+    conference:
+      name: "Companion of the 2021 ACM/SPEC International Conference on Performance Engineering (ICPE '21 Companion)"
+    start: "49"
+    end: "55"
+    doi: "10.1145/3447545.3451184"

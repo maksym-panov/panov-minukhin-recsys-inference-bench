@@ -28,10 +28,52 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "10.48550/arXiv.1909.04276",
+      "identifier": "10.62731/mcnd-18.09.2026.011",
       "relation": "references",
       "scheme": "doi",
-      "resource_type": "publication-preprint"
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "https://repository.hneu.edu.ua/handle/123456789/39275",
+      "relation": "references",
+      "scheme": "url",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "10.1109/ICDE60146.2024.00389",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "10.1145/3514221.3517901",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "10.1145/3464298.3476133",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "10.1145/3514221.3517905",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "10.14778/3547305.3547313",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1145/3447545.3451184",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
     }
   ],
   "notes": "Workload data (workload/) is licensed under CC BY 4.0, see LICENSE-DATA. Deployment steps for AWS were verified end-to-end on 1 December 2026 in eu-central-1; Google Cloud and Azure steps were tested locally against the container contracts of those platforms."
