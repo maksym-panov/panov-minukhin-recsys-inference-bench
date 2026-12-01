@@ -32,7 +32,7 @@ For a cloud endpoint, deploy the image as described in `DEPLOY.md`, pick or copy
 workload/stationary.json   210,000 requests, 30,000 per concurrency level 1, 2, 4, 8, 16, 32, 64
 workload/bursty.json       30,001 requests with send times: 20 req/s baseline, 4x and 8x spikes, 15 min
 workload/profile.json      workload parameters (levels, phases, rates, seeds)
-generate_workload.py       regenerates workload/ byte-for-byte; other rates or sizes via flags
+generate_workload.py       optional: the script that created workload/; not needed to run the benchmark
 bench/                     benchmark client: check, run, summarize
 targets/                   example target files for local, AWS, Google Cloud and Azure endpoints
 serving/                   HTTP server, model handler, Dockerfile, Dockerfile.lambda
@@ -42,7 +42,9 @@ DEPLOY.md                  deployment steps per platform
 
 ## Workload format
 
-Both files are JSON arrays with one request per line. Every request carries one user session (batch size 1): 4–24 item ids drawn uniformly from a catalogue of 10,000 items (ids 1–10,000; 0 is padding).
+The workload is fixed: `workload/stationary.json` and `workload/bursty.json` are part of the repository, and `python -m bench run` sends exactly these requests in the order given in the file. Nothing is generated or shuffled at run time.
+
+Both files are JSON arrays with one request per line. Every request carries one user session (batch size 1) in the `session` field: the ids of the items the user has just viewed, 4–24 ids from a catalogue of 10,000 items (ids 1–10,000; 0 is padding). The model returns the 20 items to recommend next.
 
 ```json
 {"request_id":"s04-00017","concurrency":4,"order":17,"worker":1,"worker_seq":4,"session":[812,77,...]}
@@ -91,9 +93,30 @@ The model receives `{"sessions": [session]}` and returns the top-20 items and `e
 * Report the instance type, region, date and pricing source together with results. Prices in `targets/aws-*.json` are on-demand prices for eu-central-1 as of 2026. Google Cloud and Azure targets ship with `usd_per_hour: null`; fill them in for your region.
 * Managed serverless platforms have concurrency quotas; lower `--levels` if your account cannot reach 64.
 
-## Reproducibility
+## What generate_workload.py is
 
-`generate_workload.py` is deterministic: it uses `random.Random(42 + concurrency)` per stationary level with one derived generator per worker, and `random.Random(2024)` for the bursty run, so it rewrites `workload/` byte-for-byte. Smaller or slower variants are available through flags, for example `--requests-per-level 2000` or `--base-rps 1` for accounts with low serverless quotas. Shorter runs can also use the first N requests per level (`--requests-per-level` of `bench run`) or the first seconds of the bursty schedule (`--max-seconds`); state which subset you used when reporting results.
+**You do not need it to run the benchmark.** It is the script that created the files in `workload/`, kept in the repository so that anyone can see how the workload was made and check it.
+
+The sessions in the files are synthetic: when the files were created, the script picked the session lengths and item ids at random, and the send times of the bursty workload as a Poisson process. The random generators have fixed seeds:
+* `random.Random(42 + concurrency)` for every stationary level, with one derived generator per worker;
+* `random.Random(2024)` for the bursty workload.
+
+As a result, `python generate_workload.py` writes the same files byte-for-byte, so you can check that `workload/` has not been modified.
+
+The script also creates **other** workloads, written to a separate folder:
+
+```bash
+python generate_workload.py --out workload_small --requests-per-level 2000 --base-rps 1
+```
+
+* `--requests-per-level`: requests per stationary level instead of 30,000;
+* `--base-rps`: bursty baseline rate instead of 20 req/s, for example for accounts with low serverless quotas.
+
+A shorter run does not need a new workload. `bench run` can use the beginning of the existing files:
+* `--requests-per-level N`: the first N requests of each stationary level;
+* `--max-seconds S`: the first S seconds of the bursty schedule.
+
+When you report results, state which workload and which subset you used.
 
 ## License
 
