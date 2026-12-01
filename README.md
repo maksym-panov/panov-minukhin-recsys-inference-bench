@@ -69,7 +69,7 @@ workload/stationary.json   210,000 requests, 30,000 per concurrency level 1, 2, 
 workload/bursty.json       30,001 requests with send times: 20 req/s baseline, 4x and 8x spikes, 15 min
 workload/profile.json      workload parameters (levels, phases, rates, seeds)
 generate_workload.py       optional: the script that created workload/; not needed to run the benchmark
-bench/                     benchmark client: check, run, summarize
+bench/                     benchmark client: check, run, summarize, report
 targets/                   example target files for local, AWS, Google Cloud and Azure endpoints
 serving/                   HTTP server, model handler, Dockerfile, Dockerfile.lambda
 model/                     model definition, deterministic export script, model.pt
@@ -122,6 +122,21 @@ The model receives `{"sessions": [session]}` and returns the top-20 items and `e
 * cost per 1,000 requests:
   * `per_hour` targets: the hourly price amortised over `rps`;
   * `per_request` targets: `usd_per_request + usd_per_second × billed duration`.
+
+## Dashboard
+
+```bash
+pip install -r requirements-report.txt
+python -m bench report
+```
+
+`python -m bench report` reads every run in `results/` and writes `results/report/dashboard.html`, a single self-contained page, together with the charts as PNG files:
+* tables: performance and cost at concurrency 8 (`--ref-concurrency`), latency growth from the lowest to the highest level, p95 per phase of the bursty workload;
+* charts: p50, p95 and p99 latency, throughput and cost per 1,000 requests versus concurrency; round-trip time over the bursty run;
+* yearly cost: a table for 1, 2, 5 and 10 million requests per day, cost curves over daily volume, break-even volumes between always-on and per-request targets, and a Monte Carlo distribution over uncertain daily volume (`--mc-median`, `--mc-sigma`);
+* a decision tree that recommends the cheapest target for a given daily volume, p95 latency budget and peak-to-mean ratio of traffic, or reports that no target meets the budget (`--budget-range`, `--volume-range`); the tree is also written as text to `decision_tree.txt`.
+
+Cost and recommendations use only targets with a price in their target file. An always-on target needs as many instances as the peak load requires, `ceil(peak req/s ÷ max measured req/s)`, where peak req/s is the daily volume ÷ 86,400 × `--peak-factor` (default 2). Levels with less than 99% successful requests do not count. The page lists every assumption it uses.
 
 ## Comparability notes
 

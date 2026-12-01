@@ -45,6 +45,15 @@ def main() -> None:
     s = sub.add_parser("summarize", help="compute p50/p95/p99, throughput and cost for all runs")
     s.add_argument("--results", default="results")
 
+    d = sub.add_parser("report", help="build an HTML dashboard with charts, cost analysis and a decision tree")
+    d.add_argument("--results", default="results")
+    d.add_argument("--ref-concurrency", type=int, default=8)
+    d.add_argument("--peak-factor", type=float, default=2.0, help="peak-to-mean ratio of daily traffic")
+    d.add_argument("--mc-median", type=float, default=2e6, help="median daily volume for the Monte Carlo")
+    d.add_argument("--mc-sigma", type=float, default=0.55)
+    d.add_argument("--budget-range", type=float, nargs=2, default=(30.0, 500.0), metavar=("MIN_MS", "MAX_MS"))
+    d.add_argument("--volume-range", type=float, nargs=2, default=(1e4, 1e8), metavar=("MIN", "MAX"))
+
     a = p.parse_args()
     if a.cmd == "check":
         t = targets.load(a.target)
@@ -62,6 +71,11 @@ def main() -> None:
         md = summarize.summarize(Path(a.results))
         print(md.read_text())
         print(f"wrote {md.parent / 'summary_stationary.csv'}, {md.parent / 'summary_bursty.csv'}, {md}")
+    if a.cmd == "report":
+        from . import report
+        opts = report.Assumptions(peak_factor=a.peak_factor, mc_median=a.mc_median, mc_sigma=a.mc_sigma,
+                                  tree_budget_ms=tuple(a.budget_range), tree_volume=tuple(a.volume_range))
+        print(f"wrote {report.report(Path(a.results), opts, a.ref_concurrency)}")
 
 
 if __name__ == "__main__":
