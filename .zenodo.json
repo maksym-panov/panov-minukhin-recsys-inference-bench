@@ -1,0 +1,38 @@
+{
+  "title": "RecSys inference benchmark for cloud platforms",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Panov, Maksym",
+      "affiliation": "Simon Kuznets Kharkiv National University of Economics"
+    },
+    {
+      "name": "Minukhin, Serhii",
+      "affiliation": "Simon Kuznets Kharkiv National University of Economics"
+    }
+  ],
+  "description": "<p>A cloud-agnostic benchmark for serving a session-based recommendation model.</p><ul><li><strong>Workload:</strong> a fixed, deterministic set of 210,000 requests for a closed-loop concurrency sweep (levels 1, 2, 4, 8, 16, 32, 64; 30,000 requests per level) and 30,001 timed requests for an open-loop bursty Poisson workload (20 requests/s baseline for 15 minutes with 60-second spikes of 4x and 8x), stored as JSON.</li><li><strong>Model and serving:</strong> a NISER-proxy TorchScript model (1,482,496 parameters, random weights) in one container image that runs unchanged on virtual machines, container services, Amazon SageMaker, Google Vertex AI and Azure Machine Learning, and with a small variant on AWS Lambda.</li><li><strong>Client:</strong> replays the workload against any HTTP(S) endpoint, with AWS SigV4, bearer-token and API-key authentication.</li><li><strong>Report:</strong> latency percentiles with bootstrap confidence intervals, throughput, cost per 1,000 requests, yearly cost under uncertain daily volume (Monte Carlo) and a decision tree that recommends the cheapest platform for a given volume, p95 latency budget and traffic burstiness.</li></ul><p>Licenses: code, model and documentation under MIT (LICENSE); workload data in workload/ under CC BY 4.0 (LICENSE-DATA).</p>",
+  "license": "mit",
+  "keywords": [
+    "recommender systems",
+    "session-based recommendation",
+    "model serving",
+    "inference benchmark",
+    "serverless computing",
+    "cloud computing",
+    "AWS",
+    "Google Cloud",
+    "Microsoft Azure"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.48550/arXiv.1909.04276",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    }
+  ],
+  "notes": "Workload data (workload/) is licensed under CC BY 4.0, see LICENSE-DATA. Deployment steps for AWS were verified end-to-end on 1 December 2026 in eu-central-1; Google Cloud and Azure steps were tested locally against the container contracts of those platforms."
+}

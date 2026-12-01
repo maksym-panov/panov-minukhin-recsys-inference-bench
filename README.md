@@ -5,9 +5,18 @@ A cloud-agnostic benchmark for serving a session-based recommendation model. It 
 * **a fixed workload**: 210,000 requests for a closed-loop concurrency sweep and 30,001 timed requests for an open-loop bursty run, as plain JSON;
 * **one container image** (NISER-proxy model + stdlib HTTP server) that runs unchanged on VMs, container services, SageMaker, Vertex AI, Azure ML and, with a small variant, AWS Lambda;
 * **a client** (`python -m bench`) that replays the workload against any HTTP(S) endpoint and supports AWS SigV4, bearer tokens and API-key headers;
-* **a summary step** that computes p50/p95/p99 with bootstrap confidence intervals, throughput and cost per 1,000 requests the same way for every platform.
+* **a summary step** that computes p50/p95/p99 with bootstrap confidence intervals, throughput and cost per 1,000 requests the same way for every platform;
+* **a dashboard** with charts, yearly cost analysis and a decision tree that recommends the cheapest platform.
 
 A Ukrainian version of this description is in `README_uk.md`; deployment instructions for AWS, Google Cloud and Azure are in `DEPLOY.md`.
+
+## Requirements
+
+* Python 3.10 or newer for the client; tested with 3.10 (Docker) and 3.13, 3.14, 3.15 (macOS);
+* Docker for building the serving image (Python 3.12 and PyTorch 2.11 CPU inside the image);
+* for cloud runs, the CLI and credentials of the platform, see `DEPLOY.md`.
+
+Run all commands from the repository root.
 
 ## Quick start (local)
 
@@ -171,4 +180,11 @@ When you report results, state which workload and which subset you used.
 
 ## License
 
-Workload data: CC BY 4.0. Code and model: MIT. See `LICENSE`.
+* Code, model definition, model weights, documentation and target files: MIT, see `LICENSE`.
+* Workload data in `workload/`: CC BY 4.0, see `LICENSE-DATA`.
+
+## Citation
+
+Citation metadata is in `CITATION.cff` (GitHub shows it as “Cite this repository”) and `.zenodo.json`. If you use the benchmark, please cite this repository; the model follows the NISER architecture:
+
+> Gupta P., Garg D., Malhotra P., Vig L., Shroff G. NISER: Normalized Item and Session Representations to Handle Popularity Bias. 1st International Workshop on Graph Representation Learning and its Applications (GRLA), CIKM 2019. arXiv:1909.04276. https://doi.org/10.48550/arXiv.1909.04276

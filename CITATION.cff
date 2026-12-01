@@ -2,24 +2,57 @@ cff-version: 1.2.0
 message: "If you use this benchmark, please cite it as below."
 title: "RecSys inference benchmark for cloud platforms"
 type: software
-version: "1.1.0"
+version: "1.0.0"
 authors:
   - family-names: Panov
     given-names: Maksym
+    affiliation: "Simon Kuznets Kharkiv National University of Economics"
+  - family-names: Minukhin
+    given-names: Serhii
+    affiliation: "Simon Kuznets Kharkiv National University of Economics"
+repository-code: "https://github.com/maksym-panov/panov-minukhin-recsys-inference-bench"
 license:
-  - CC-BY-4.0
   - MIT
+  - CC-BY-4.0
 keywords:
   - recommender systems
+  - session-based recommendation
   - model serving
-  - benchmark
-  - serverless
+  - inference benchmark
+  - serverless computing
   - cloud computing
+  - AWS
+  - Google Cloud
+  - Microsoft Azure
 abstract: >-
-  A cloud-agnostic benchmark for serving a session-based recommendation model:
-  a deterministic workload of 210,000 requests for a stationary concurrency
-  sweep (levels 1 to 64) and 30,001 timed requests for a bursty Poisson
-  workload with 4x and 8x spikes, the NISER-proxy TorchScript model in one
-  container image that runs on AWS, Google Cloud and Azure serving platforms,
-  and a client that replays the workload against any HTTP endpoint and
-  summarises latency percentiles, throughput and cost per 1,000 requests.
+  A cloud-agnostic benchmark for serving a session-based recommendation model.
+  It provides a fixed, deterministic workload of 210,000 requests for a
+  closed-loop concurrency sweep (levels 1 to 64) and 30,001 timed requests for
+  an open-loop bursty Poisson workload with 4x and 8x spikes; a
+  NISER-proxy TorchScript model packaged in one container image that runs on
+  AWS, Google Cloud and Azure serving platforms; a client that replays the
+  workload against any HTTP endpoint; and a report that computes latency
+  percentiles with bootstrap confidence intervals, throughput, cost per 1,000
+  requests, yearly cost and a decision tree of the cheapest platform.
+  Code and model are licensed under MIT, the workload data under CC BY 4.0.
+references:
+  - type: article
+    title: "NISER: Normalized Item and Session Representations to Handle Popularity Bias"
+    authors:
+      - family-names: Gupta
+        given-names: Priyanka
+      - family-names: Garg
+        given-names: Diksha
+      - family-names: Malhotra
+        given-names: Pankaj
+      - family-names: Vig
+        given-names: Lovekesh
+      - family-names: Shroff
+        given-names: Gautam
+    year: 2019
+    conference:
+      name: "1st International Workshop on Graph Representation Learning and its Applications (GRLA), CIKM 2019"
+    identifiers:
+      - type: doi
+        value: "10.48550/arXiv.1909.04276"
+    url: "https://arxiv.org/abs/1909.04276"
