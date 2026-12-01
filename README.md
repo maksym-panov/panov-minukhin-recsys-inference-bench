@@ -24,7 +24,43 @@ python -m bench run       --target targets/local.json --mode bursty --max-second
 python -m bench summarize
 ```
 
-For a cloud endpoint, deploy the image as described in `DEPLOY.md`, pick or copy a file from `targets/`, export the environment variables it references (for example `EC2_HOST`), and run the same commands.
+## Example: AWS SageMaker
+
+The same image as a SageMaker real-time endpoint. You need Docker, the AWS CLI with credentials, and a SageMaker execution role (`ROLE_ARN`), for example one with `AmazonSageMakerFullAccess`.
+
+```bash
+export AWS_REGION=eu-central-1
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+REPO=$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/recsys-proxy
+ROLE_ARN=arn:aws:iam::$ACCOUNT:role/<sagemaker-execution-role>
+
+docker buildx build --platform linux/amd64 --provenance=false -f serving/Dockerfile -t $REPO:1.0 --load .
+aws ecr create-repository --repository-name recsys-proxy
+aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%%/*}
+docker push $REPO:1.0
+
+aws sagemaker create-model --model-name recsys-proxy \
+  --primary-container Image=$REPO:1.0 --execution-role-arn $ROLE_ARN
+aws sagemaker create-endpoint-config --endpoint-config-name recsys-proxy-c5xl \
+  --production-variants VariantName=main,ModelName=recsys-proxy,InstanceType=ml.c5.xlarge,InitialInstanceCount=1
+aws sagemaker create-endpoint --endpoint-name recsys-proxy-c5xl --endpoint-config-name recsys-proxy-c5xl
+aws sagemaker wait endpoint-in-service --endpoint-name recsys-proxy-c5xl
+
+export SAGEMAKER_ENDPOINT=recsys-proxy-c5xl
+python -m bench check     --target targets/aws-sagemaker.json
+python -m bench run       --target targets/aws-sagemaker.json --mode stationary --requests-per-level 2000
+python -m bench run       --target targets/aws-sagemaker.json --mode bursty
+python -m bench summarize
+
+aws sagemaker delete-endpoint --endpoint-name recsys-proxy-c5xl
+aws sagemaker delete-endpoint-config --endpoint-config-name recsys-proxy-c5xl
+aws sagemaker delete-model --model-name recsys-proxy
+aws ecr delete-repository --repository-name recsys-proxy --force
+```
+
+Requests are signed with your AWS credentials (SigV4), so they need `sagemaker:InvokeEndpoint`. The endpoint bills per hour until it is deleted.
+
+For other platforms, deploy the image as described in `DEPLOY.md`, pick or copy a file from `targets/`, export the environment variables it references (for example `EC2_HOST`), and run the same `bench` commands.
 
 ## Layout
 

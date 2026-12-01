@@ -24,7 +24,43 @@ python -m bench run       --target targets/local.json --mode bursty --max-second
 python -m bench summarize
 ```
 
-Для хмарного ендпойнту розгорніть образ за `DEPLOY.md`, візьміть або скопіюйте файл із `targets/`, задайте змінні середовища, на які він посилається (наприклад, `EC2_HOST`), і виконайте ті самі команди.
+## Приклад: AWS SageMaker
+
+Той самий образ як real-time endpoint SageMaker. Потрібні Docker, AWS CLI з обліковими даними та роль виконання SageMaker (`ROLE_ARN`), наприклад із політикою `AmazonSageMakerFullAccess`.
+
+```bash
+export AWS_REGION=eu-central-1
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+REPO=$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/recsys-proxy
+ROLE_ARN=arn:aws:iam::$ACCOUNT:role/<sagemaker-execution-role>
+
+docker buildx build --platform linux/amd64 --provenance=false -f serving/Dockerfile -t $REPO:1.0 --load .
+aws ecr create-repository --repository-name recsys-proxy
+aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%%/*}
+docker push $REPO:1.0
+
+aws sagemaker create-model --model-name recsys-proxy \
+  --primary-container Image=$REPO:1.0 --execution-role-arn $ROLE_ARN
+aws sagemaker create-endpoint-config --endpoint-config-name recsys-proxy-c5xl \
+  --production-variants VariantName=main,ModelName=recsys-proxy,InstanceType=ml.c5.xlarge,InitialInstanceCount=1
+aws sagemaker create-endpoint --endpoint-name recsys-proxy-c5xl --endpoint-config-name recsys-proxy-c5xl
+aws sagemaker wait endpoint-in-service --endpoint-name recsys-proxy-c5xl
+
+export SAGEMAKER_ENDPOINT=recsys-proxy-c5xl
+python -m bench check     --target targets/aws-sagemaker.json
+python -m bench run       --target targets/aws-sagemaker.json --mode stationary --requests-per-level 2000
+python -m bench run       --target targets/aws-sagemaker.json --mode bursty
+python -m bench summarize
+
+aws sagemaker delete-endpoint --endpoint-name recsys-proxy-c5xl
+aws sagemaker delete-endpoint-config --endpoint-config-name recsys-proxy-c5xl
+aws sagemaker delete-model --model-name recsys-proxy
+aws ecr delete-repository --repository-name recsys-proxy --force
+```
+
+Запити підписуються вашими обліковими даними AWS (SigV4), тож потрібен дозвіл `sagemaker:InvokeEndpoint`. Endpoint тарифікується щогодини, доки його не видалено.
+
+Для інших платформ розгорніть образ за `DEPLOY.md`, візьміть або скопіюйте файл із `targets/`, задайте змінні середовища, на які він посилається (наприклад, `EC2_HOST`), і виконайте ті самі команди `bench`.
 
 ## Структура
 
