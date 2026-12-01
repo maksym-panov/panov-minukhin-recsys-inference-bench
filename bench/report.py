@@ -74,6 +74,9 @@ class Target:
 
 
 def load_targets(results_dir: Path) -> list[Target]:
+    if not results_dir.is_dir():
+        raise SystemExit(f"no results in {results_dir}/: run `python -m bench run ...` first, "
+                         f"or pass --results <folder>")
     out = []
     for run_dir in sorted(p for p in results_dir.iterdir() if (p / "meta.json").exists()):
         meta = json.loads((run_dir / "meta.json").read_text())

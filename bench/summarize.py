@@ -143,6 +143,9 @@ def _markdown(st: list[dict], bu: list[dict]) -> str:
 
 
 def summarize(results_dir: Path) -> Path:
+    if not results_dir.is_dir():
+        raise SystemExit(f"no results in {results_dir}/: run `python -m bench run ...` first, "
+                         f"or pass --results <folder>")
     st_all, bu_all = [], []
     for run_dir in sorted(p for p in results_dir.iterdir() if (p / "meta.json").exists()):
         st, bu = summarize_target(run_dir)
