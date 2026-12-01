@@ -1,0 +1,66 @@
+{
+  "payload_format": {
+    "sessions": [
+      [
+        "item_id",
+        "..."
+      ]
+    ]
+  },
+  "num_items": 10000,
+  "session_length": [
+    4,
+    24
+  ],
+  "batch_size": 1,
+  "stationary": {
+    "levels": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "requests_per_level": 30000,
+    "rows": 210000
+  },
+  "bursty": {
+    "base_rps": 20.0,
+    "seed": 2024,
+    "rows": 30001,
+    "phases": [
+      {
+        "start_s": 0,
+        "end_s": 300,
+        "multiplier": 1.0,
+        "label": "base1"
+      },
+      {
+        "start_s": 300,
+        "end_s": 360,
+        "multiplier": 4.0,
+        "label": "spike4x"
+      },
+      {
+        "start_s": 360,
+        "end_s": 600,
+        "multiplier": 1.0,
+        "label": "base2"
+      },
+      {
+        "start_s": 600,
+        "end_s": 660,
+        "multiplier": 8.0,
+        "label": "spike8x"
+      },
+      {
+        "start_s": 660,
+        "end_s": 900,
+        "multiplier": 1.0,
+        "label": "base3"
+      }
+    ]
+  }
+}

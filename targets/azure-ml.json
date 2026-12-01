@@ -1,0 +1,14 @@
+{
+  "name": "azure-ml-online-endpoint",
+  "description": "serving/ container as an Azure Machine Learning managed online endpoint; fill in pricing",
+  "url": "https://${AML_ENDPOINT}.${AZURE_REGION}.inference.ml.azure.com/score",
+  "auth": {
+    "type": "header",
+    "name": "Authorization",
+    "value": "Bearer ${AML_KEY}"
+  },
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": null
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "local",
+  "description": "serving/ container or serve.py on this machine",
+  "url": "http://localhost:8080/invoke",
+  "pricing": {}
+}

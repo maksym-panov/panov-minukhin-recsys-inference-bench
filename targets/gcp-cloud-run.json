@@ -1,0 +1,14 @@
+{
+  "name": "gcp-cloud-run-2vcpu",
+  "description": "serving/ container on Cloud Run; fill in pricing for your region and instance size",
+  "url": "https://${CLOUD_RUN_HOST}/invoke",
+  "auth": {
+    "type": "bearer_command",
+    "command": "gcloud auth print-identity-token",
+    "refresh_s": 1800
+  },
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": null
+  }
+}

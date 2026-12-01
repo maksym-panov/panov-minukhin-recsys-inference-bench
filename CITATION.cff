@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite it as below."
+title: "RecSys inference benchmark for cloud platforms"
+type: software
+version: "1.1.0"
+authors:
+  - family-names: Panov
+    given-names: Maksym
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - recommender systems
+  - model serving
+  - benchmark
+  - serverless
+  - cloud computing
+abstract: >-
+  A cloud-agnostic benchmark for serving a session-based recommendation model:
+  a deterministic workload of 210,000 requests for a stationary concurrency
+  sweep (levels 1 to 64) and 30,001 timed requests for a bursty Poisson
+  workload with 4x and 8x spikes, the NISER-proxy TorchScript model in one
+  container image that runs on AWS, Google Cloud and Azure serving platforms,
+  and a client that replays the workload against any HTTP endpoint and
+  summarises latency percentiles, throughput and cost per 1,000 requests.

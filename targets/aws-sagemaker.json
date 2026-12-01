@@ -1,0 +1,14 @@
+{
+  "name": "aws-sagemaker-ml-c5-xlarge",
+  "description": "serving/ container as a SageMaker real-time endpoint on ml.c5.xlarge, eu-central-1",
+  "url": "https://runtime.sagemaker.${AWS_REGION}.amazonaws.com/endpoints/${SAGEMAKER_ENDPOINT}/invocations",
+  "auth": {
+    "type": "aws_sigv4",
+    "service": "sagemaker",
+    "region": "${AWS_REGION}"
+  },
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": 0.233
+  }
+}

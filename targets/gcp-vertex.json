@@ -1,0 +1,18 @@
+{
+  "name": "gcp-vertex-n1-standard-4",
+  "description": "serving/ container as a Vertex AI online prediction endpoint; fill in pricing",
+  "url": "https://${GCP_REGION}-aiplatform.googleapis.com/v1/projects/${GCP_PROJECT}/locations/${GCP_REGION}/endpoints/${VERTEX_ENDPOINT_ID}:predict",
+  "auth": {
+    "type": "bearer_command",
+    "command": "gcloud auth print-access-token",
+    "refresh_s": 1800
+  },
+  "body_template": {
+    "instances": "$SESSIONS"
+  },
+  "server_ms_path": "predictions.0.elapsed_ms",
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": null
+  }
+}

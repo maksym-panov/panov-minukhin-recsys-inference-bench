@@ -1,0 +1,9 @@
+{
+  "name": "aws-fargate-2vcpu-4gb",
+  "description": "serving/ container as an ECS Fargate task with 2 vCPU / 4 GB, eu-central-1",
+  "url": "http://${FARGATE_HOST}:8080/invoke",
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": 0.11356
+  }
+}

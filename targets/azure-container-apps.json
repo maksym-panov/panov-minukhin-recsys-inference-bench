@@ -1,0 +1,9 @@
+{
+  "name": "azure-container-apps-2vcpu",
+  "description": "serving/ container on Azure Container Apps with ingress on port 8080; fill in pricing",
+  "url": "https://${ACA_HOST}/invoke",
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": null
+  }
+}

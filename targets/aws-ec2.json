@@ -1,0 +1,9 @@
+{
+  "name": "aws-ec2-c6i-xlarge",
+  "description": "serving/ container on an EC2 c6i.xlarge instance, eu-central-1 on-demand",
+  "url": "http://${EC2_HOST}:8080/invoke",
+  "pricing": {
+    "model": "per_hour",
+    "usd_per_hour": 0.1926
+  }
+}

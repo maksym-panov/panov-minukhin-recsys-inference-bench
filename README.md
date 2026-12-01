@@ -1,0 +1,100 @@
+# RecSys inference benchmark for cloud platforms
+
+A cloud-agnostic benchmark for serving a session-based recommendation model. It contains:
+
+* **a fixed workload**: 210,000 requests for a closed-loop concurrency sweep and 30,001 timed requests for an open-loop bursty run, as plain JSON;
+* **one container image** (NISER-proxy model + stdlib HTTP server) that runs unchanged on VMs, container services, SageMaker, Vertex AI, Azure ML and, with a small variant, AWS Lambda;
+* **a client** (`python -m bench`) that replays the workload against any HTTP(S) endpoint and supports AWS SigV4, bearer tokens and API-key headers;
+* **a summary step** that computes p50/p95/p99 with bootstrap confidence intervals, throughput and cost per 1,000 requests the same way for every platform.
+
+A Ukrainian version of this description is in `README_uk.md`; deployment instructions for AWS, Google Cloud and Azure are in `DEPLOY.md`.
+
+## Quick start (local)
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+
+docker build -f serving/Dockerfile -t recsys-proxy .
+docker run -d -p 8080:8080 recsys-proxy
+
+python -m bench check     --target targets/local.json
+python -m bench run       --target targets/local.json --mode stationary --levels 1,2,4,8 --requests-per-level 2000
+python -m bench run       --target targets/local.json --mode bursty --max-seconds 120
+python -m bench summarize
+```
+
+For a cloud endpoint, deploy the image as described in `DEPLOY.md`, pick or copy a file from `targets/`, export the environment variables it references (for example `EC2_HOST`), and run the same commands.
+
+## Layout
+
+```
+workload/stationary.json   210,000 requests, 30,000 per concurrency level 1, 2, 4, 8, 16, 32, 64
+workload/bursty.json       30,001 requests with send times: 20 req/s baseline, 4x and 8x spikes, 15 min
+workload/profile.json      workload parameters (levels, phases, rates, seeds)
+generate_workload.py       regenerates workload/ byte-for-byte; other rates or sizes via flags
+bench/                     benchmark client: check, run, summarize
+targets/                   example target files for local, AWS, Google Cloud and Azure endpoints
+serving/                   HTTP server, model handler, Dockerfile, Dockerfile.lambda
+model/                     model definition, deterministic export script, model.pt
+DEPLOY.md                  deployment steps per platform
+```
+
+## Workload format
+
+Both files are JSON arrays with one request per line. Every request carries one user session (batch size 1): 4–24 item ids drawn uniformly from a catalogue of 10,000 items (ids 1–10,000; 0 is padding).
+
+```json
+{"request_id":"s04-00017","concurrency":4,"order":17,"worker":1,"worker_seq":4,"session":[812,77,...]}
+{"request_id":"b-00017","order":17,"t_send_s":0.912345,"phase":"base1","session":[...]}
+```
+
+* **Stationary.** `worker` and `worker_seq` define the stream of each of the `concurrency` closed-loop clients: each client sends its next request as soon as the previous one returns. `order = worker_seq × concurrency + worker`.
+* **Bursty.** `t_send_s` is the nominal send time from the start of the run; requests are sent at those times regardless of responses (open loop). `phase` is `base1`, `spike4x`, `base2`, `spike8x` or `base3`.
+
+The model receives `{"sessions": [session]}` and returns the top-20 items and `elapsed_ms`, the model compute time on the server.
+
+## Model
+
+`model/niser_proxy.py` reproduces the computational profile of NISER: item embeddings (10,001 × 128), positional embeddings, one Transformer block (4 heads, FFN 512), an L2-normalised session vector scored against the whole catalogue, top-20. That is 1,482,496 parameters with random weights (seed 0). `model/export_model.py` produces the same `model.pt` every time. The server left-pads sessions to 32 positions, so every request runs on a `1 × 32` tensor and compute cost does not depend on the session contents. The model measures serving latency and cost, not recommendation quality.
+
+## Results
+
+`python -m bench run` writes `results/<target name>/stationary.csv`, `bursty.csv` and `meta.json`:
+
+| column | meaning |
+|---|---|
+| experiment | `stationary` or `bursty` |
+| concurrency | stationary concurrency level |
+| phase | bursty phase |
+| request_id | id from the workload |
+| t_send_s | when the request was sent, seconds from the start of the level or run |
+| rtt_ms | round-trip time measured by the client |
+| server_ms | model compute time reported by the server |
+| status | HTTP status, 0 for connection errors |
+| ok | 1 if the status is 2xx and the response contains the compute time |
+| error | first 200 characters of the error, if any |
+
+`meta.json` records the target, with secrets removed, the client environment, the SHA-256 of the workload file, the warm-up size, and the wall time of every level. The warm-up requests (`--warmup`, default 50) are sent before measurements and are not recorded.
+
+`python -m bench summarize` writes `results/summary_stationary.csv`, `summary_bursty.csv` and `summary.md`. The metrics are:
+* percentiles of `rtt_ms` over successful requests;
+* the 95% confidence interval of p95 from 1,000 bootstrap resamples, seed 123;
+* throughput `rps = concurrency × 1000 / mean rtt_ms`, plus `rps_measured`, the successful requests divided by the wall time;
+* cost per 1,000 requests:
+  * `per_hour` targets: the hourly price amortised over `rps`;
+  * `per_request` targets: `usd_per_request + usd_per_second × billed duration`.
+
+## Comparability notes
+
+* Run the client in the same region as the endpoint and on a machine that is not the bottleneck. `rps_measured` well below `rps` means the client or the network limits throughput.
+* Report the instance type, region, date and pricing source together with results. Prices in `targets/aws-*.json` are on-demand prices for eu-central-1 as of 2026. Google Cloud and Azure targets ship with `usd_per_hour: null`; fill them in for your region.
+* Managed serverless platforms have concurrency quotas; lower `--levels` if your account cannot reach 64.
+
+## Reproducibility
+
+`generate_workload.py` is deterministic: it uses `random.Random(42 + concurrency)` per stationary level with one derived generator per worker, and `random.Random(2024)` for the bursty run, so it rewrites `workload/` byte-for-byte. Smaller or slower variants are available through flags, for example `--requests-per-level 2000` or `--base-rps 1` for accounts with low serverless quotas. Shorter runs can also use the first N requests per level (`--requests-per-level` of `bench run`) or the first seconds of the bursty schedule (`--max-seconds`); state which subset you used when reporting results.
+
+## License
+
+Workload data: CC BY 4.0. Code and model: MIT. See `LICENSE`.
