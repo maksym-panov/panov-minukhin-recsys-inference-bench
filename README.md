@@ -189,8 +189,7 @@ Citation metadata is in `CITATION.cff` (GitHub shows it as “Cite this reposito
 
 ## Related work
 
-* Panov M., Minukhin S. Break-even point as a criterion for choosing a deployment strategy for a recommender system in the AWS cloud environment. 7th International Scientific Conference “Development of Science in the Conditions of a New Reality: Problems and Prospects”, Poltava, 2026. P. 274–277. https://doi.org/10.62731/mcnd-18.09.2026.011 (in Ukrainian)
-* Panov M., Minukhin S. Comparative analysis of deployment strategies for recommender systems in the AWS cloud environment by cost and performance criteria. International Scientific and Practical Conference “Modern Information Systems and Technologies in the Digital Society”, Kharkiv, 2026. https://repository.hneu.edu.ua/handle/123456789/39275 (in Ukrainian)
+* Gupta P., Garg D., Malhotra P., Vig L., Shroff G. NISER: Normalized Item and Session Representations to Handle Popularity Bias. 1st International Workshop on Graph Representation Learning and its Applications (GRLA), CIKM 2019. https://doi.org/10.48550/arXiv.1909.04276 (the architecture the model reproduces)
 * Kersbergen B., Sprangers O., Kootte F., Guha S., de Rijke M., Schelter S. Etude – Evaluating the Inference Latency of Session-Based Recommendation Models at Scale. ICDE 2024. P. 5177–5183. https://doi.org/10.1109/ICDE60146.2024.00389
 * Kersbergen B., Sprangers O., Schelter S. Serenade – Low-Latency Session-Based Recommendation in e-Commerce at Scale. SIGMOD 2022. P. 150–159. https://doi.org/10.1145/3514221.3517901
 * Copik M., Kwasniewski G., Besta M., Podstawski M., Hoefler T. SeBS: A Serverless Benchmark Suite for Function-as-a-Service Computing. Middleware 2021. P. 64–78. https://doi.org/10.1145/3464298.3476133

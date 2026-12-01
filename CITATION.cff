@@ -37,37 +37,23 @@ abstract: >-
   Code and model are licensed under MIT, the workload data under CC BY 4.0.
 references:
   - type: conference-paper
-    title: "Break-even point as a criterion for choosing a deployment strategy for a recommender system in the AWS cloud environment"
+    title: "NISER: Normalized Item and Session Representations to Handle Popularity Bias"
     authors:
-      - family-names: "Panov"
-        given-names: "Maksym"
-      - family-names: "Minukhin"
-        given-names: "Serhii"
-    year: 2026
+      - family-names: "Gupta"
+        given-names: "Priyanka"
+      - family-names: "Garg"
+        given-names: "Diksha"
+      - family-names: "Malhotra"
+        given-names: "Pankaj"
+      - family-names: "Vig"
+        given-names: "Lovekesh"
+      - family-names: "Shroff"
+        given-names: "Gautam"
+    year: 2019
     conference:
-      name: "7th International Scientific Conference \"Development of Science in the Conditions of a New Reality: Problems and Prospects\", Poltava, Ukraine, 18 September 2026"
-    start: "274"
-    end: "277"
-    doi: "10.62731/mcnd-18.09.2026.011"
-    languages:
-      - ukr
-    notes: "Published in Ukrainian; the title is translated."
-  - type: conference-paper
-    title: "Comparative analysis of deployment strategies for recommender systems in the AWS cloud environment by cost and performance criteria"
-    authors:
-      - family-names: "Panov"
-        given-names: "Maksym"
-      - family-names: "Minukhin"
-        given-names: "Serhii"
-    year: 2026
-    conference:
-      name: "International Scientific and Practical Conference \"Modern Information Systems and Technologies in the Digital Society\", Kharkiv, Ukraine, 16-17 April 2026"
-    publisher:
-      name: "Simon Kuznets Kharkiv National University of Economics"
-    url: "https://repository.hneu.edu.ua/handle/123456789/39275"
-    languages:
-      - ukr
-    notes: "Published in Ukrainian; the title is translated."
+      name: "1st International Workshop on Graph Representation Learning and its Applications (GRLA), CIKM 2019"
+    doi: "10.48550/arXiv.1909.04276"
+    url: "https://arxiv.org/abs/1909.04276"
   - type: conference-paper
     title: "Etude - Evaluating the Inference Latency of Session-Based Recommendation Models at Scale"
     authors:

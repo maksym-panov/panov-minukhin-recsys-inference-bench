@@ -28,16 +28,10 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "10.62731/mcnd-18.09.2026.011",
+      "identifier": "10.48550/arXiv.1909.04276",
       "relation": "references",
       "scheme": "doi",
-      "resource_type": "publication-conferencepaper"
-    },
-    {
-      "identifier": "https://repository.hneu.edu.ua/handle/123456789/39275",
-      "relation": "references",
-      "scheme": "url",
-      "resource_type": "publication-conferencepaper"
+      "resource_type": "publication-preprint"
     },
     {
       "identifier": "10.1109/ICDE60146.2024.00389",
