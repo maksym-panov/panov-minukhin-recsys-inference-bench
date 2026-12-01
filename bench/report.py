@@ -12,10 +12,11 @@ import numpy as np
 
 from .summarize import PHASE_ORDER, summarize_target
 
-PALETTE = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3",
-           "#937860", "#DA8BC3", "#8C8C8C", "#CCB974", "#64B5CD"]
-MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*", "<", ">"]
+PALETTE = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860", "#DA8BC3", "#8C8C8C",
+           "#CCB974", "#64B5CD", "#1F3A68", "#A0522D", "#2E7D32", "#7B1FA2", "#00838F", "#F9A825"]
+MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*", "<", ">", "h", "p"]
 LINESTYLES = ["-", "--", "-.", ":", (0, (3, 1, 1, 1)), (0, (5, 1))]
+HATCHES = ["++", "xxx", "...", "///", "\\\\\\", "ooo", "**", "||", "--", ""]
 NONE_LABEL = "no target meets budget"
 HOURS_PER_YEAR = 24 * 365
 
@@ -90,7 +91,7 @@ def load_targets(results_dir: Path) -> list[Target]:
         raise SystemExit(f"no runs found in {results_dir}")
     for i, t in enumerate(out):
         t.style = {"color": PALETTE[i % len(PALETTE)], "marker": MARKERS[i % len(MARKERS)],
-                   "linestyle": LINESTYLES[i % len(LINESTYLES)]}
+                   "linestyle": LINESTYLES[i % len(LINESTYLES)], "hatch": HATCHES[i % len(HATCHES)]}
     return out
 
 
@@ -120,13 +121,17 @@ def _plt():
     return plt
 
 
+def _legend(ax) -> None:
+    ax.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, framealpha=0.9)
+
+
 def _line(ax, t: Target, x, y, **kw):
     ax.plot(x, y, color=t.style["color"], marker=t.style["marker"], linestyle=t.style["linestyle"],
             markersize=6, linewidth=1.8, label=t.name, **kw)
 
 
 def fig_latency(plt, targets, metric: str, title: str, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10.5, 5))
     for t in targets:
         lv = [x for x in t.levels if metric in x]
         if lv:
@@ -136,14 +141,14 @@ def fig_latency(plt, targets, metric: str, title: str, path: Path) -> None:
     ax.set_xlabel("concurrency")
     ax.set_ylabel(f"{metric.replace('_ms', '')} latency, ms")
     ax.set_title(title)
-    ax.legend(fontsize=8)
+    _legend(ax)
     fig.tight_layout()
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=140, bbox_inches="tight")
     plt.close(fig)
 
 
 def fig_throughput(plt, targets, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10.5, 5))
     for t in targets:
         lv = [x for x in t.levels if "rps" in x]
         if lv:
@@ -153,14 +158,14 @@ def fig_throughput(plt, targets, path: Path) -> None:
     ax.set_xlabel("concurrency")
     ax.set_ylabel("throughput, req/s")
     ax.set_title("Throughput versus concurrency")
-    ax.legend(fontsize=8)
+    _legend(ax)
     fig.tight_layout()
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=140, bbox_inches="tight")
     plt.close(fig)
 
 
 def fig_cost_per_1k(plt, targets, path: Path) -> bool:
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10.5, 5))
     drawn = False
     for t in targets:
         lv = [x for x in t.levels if not math.isnan(x.get("usd_per_1k", math.nan))]
@@ -175,9 +180,9 @@ def fig_cost_per_1k(plt, targets, path: Path) -> bool:
     ax.set_xlabel("concurrency")
     ax.set_ylabel("USD per 1,000 requests")
     ax.set_title("Cost per 1,000 requests versus concurrency")
-    ax.legend(fontsize=8)
+    _legend(ax)
     fig.tight_layout()
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=140, bbox_inches="tight")
     plt.close(fig)
     return True
 
@@ -208,14 +213,14 @@ def fig_bursty(plt, targets, path: Path) -> bool:
         ax.legend(fontsize=8, loc="upper left")
     axes[-1, 0].set_xlabel("time since start of run, s (shaded: 4x and 8x spikes)")
     fig.tight_layout()
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=140, bbox_inches="tight")
     plt.close(fig)
     return True
 
 
 def fig_breakeven(plt, priced, a: Assumptions, path: Path) -> None:
     w = np.logspace(4, 8, 400)
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, ax = plt.subplots(figsize=(11, 5))
     for t in priced:
         _line(ax, t, w, yearly_cost(t, w, a.peak_factor, a), markevery=50)
     ax.set_xscale("log")
@@ -223,9 +228,9 @@ def fig_breakeven(plt, priced, a: Assumptions, path: Path) -> None:
     ax.set_xlabel("requests per day")
     ax.set_ylabel("yearly cost, USD")
     ax.set_title(f"Yearly cost versus daily volume (peak-to-mean ratio {a.peak_factor:g})")
-    ax.legend(fontsize=8)
+    _legend(ax)
     fig.tight_layout()
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=140, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -235,23 +240,46 @@ def monte_carlo(priced, a: Assumptions) -> dict[str, np.ndarray]:
     return {t.name: yearly_cost(t, daily, a.peak_factor, a) for t in priced}
 
 
+def _kde_log10(values: np.ndarray, grid: np.ndarray) -> np.ndarray:
+    x = np.log10(values)
+    h = max(float(np.std(x)) * len(x) ** -0.2, 1e-3)
+    z = (grid[:, None] - x[None, :]) / h
+    return np.exp(-0.5 * z * z).sum(axis=1) / (len(x) * h * math.sqrt(2 * math.pi))
+
+
 def fig_tco(plt, priced, tco: dict[str, np.ndarray], a: Assumptions, path: Path) -> None:
-    vals = np.concatenate([v[~np.isnan(v)] for v in tco.values()])
-    bins = np.logspace(math.log10(vals.min() * 0.8), math.log10(vals.max() * 1.25), 60)
-    fig, ax = plt.subplots(figsize=(11, 5.6))
-    for t in priced:
-        v = tco[t.name]
-        ax.hist(v[~np.isnan(v)], bins=bins, histtype="step", linewidth=2.0, color=t.style["color"],
-                linestyle=t.style["linestyle"], label=f"{t.name} (median ${np.nanmedian(v):,.0f})")
+    clean = {t.name: tco[t.name][~np.isnan(tco[t.name])] for t in priced}
+    spread = [t for t in priced if t.model == "per_request" and len(clean[t.name])
+              and np.ptp(np.log10(clean[t.name])) > 1e-6]
+    fixed = [t for t in priced if t not in spread and len(clean[t.name])]
+    allv = np.concatenate([v for v in clean.values() if len(v)])
+    grid = np.linspace(math.log10(allv.min()) - 0.3, math.log10(allv.max()) + 0.3, 600)
+    fig, ax = plt.subplots(figsize=(13, 5.6))
+    top = 0.0
+    for t in spread:
+        d = _kde_log10(clean[t.name], grid)
+        top = max(top, float(d.max()))
+        ax.fill_between(10 ** grid, d, color=t.style["color"], alpha=0.30, hatch=t.style["hatch"],
+                        edgecolor=t.style["color"], linewidth=0.0)
+        ax.plot(10 ** grid, d, color=t.style["color"], linewidth=1.8, label=t.name)
+    top = top or 1.0
+    for t in fixed:
+        vals = clean[t.name]
+        v = float(np.median(vals))
+        p95 = float(np.quantile(vals, 0.95))
+        text = (f"= \\${v:,.0f}/year" if np.ptp(vals) == 0
+                else f"median \\${v:,.0f}, p95 \\${p95:,.0f}/year")
+        ax.plot([v, v], [0, top], color=t.style["color"], linestyle=t.style["linestyle"], linewidth=3.4,
+                marker=t.style["marker"], markevery=[1], markersize=9, zorder=5,
+                label=f"{t.name} ({text})")
     ax.set_xscale("log")
-    ax.set_yscale("log")
+    ax.set_ylim(0, top * 1.12)
     ax.set_xlabel("yearly cost, USD")
-    ax.set_ylabel(f"scenarios out of {a.mc_n:,} (log scale)")
-    ax.set_title(f"Yearly cost distribution, Monte Carlo: daily volume log-normal, "
-                 f"median {a.mc_median:,.0f}, sigma {a.mc_sigma:g}")
-    ax.legend(fontsize=8)
+    ax.set_ylabel("probability density")
+    ax.set_title(f"Yearly cost distribution (Monte Carlo, N = {a.mc_n:,})")
+    _legend(ax)
     fig.tight_layout()
-    fig.savefig(path, dpi=140)
+    fig.savefig(path, dpi=140, bbox_inches="tight")
     plt.close(fig)
 
 
