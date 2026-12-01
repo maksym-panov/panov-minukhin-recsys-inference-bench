@@ -8,7 +8,7 @@ A cloud-agnostic benchmark for serving a session-based recommendation model. It 
 * **a summary step** that computes p50/p95/p99 with bootstrap confidence intervals, throughput and cost per 1,000 requests the same way for every platform;
 * **a dashboard** with charts, yearly cost analysis and a decision tree that recommends the cheapest platform.
 
-A Ukrainian version of this description is in `README_uk.md`; deployment instructions for AWS, Google Cloud and Azure are in `DEPLOY.md`.
+Deployment instructions for AWS, Google Cloud and Azure are in `DEPLOY.md`.
 
 ## Requirements
 
